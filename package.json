@@ -1,6 +1,6 @@
 {
   "name": "iranian-bank-detector",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Detect Iranian banks from card numbers with Luhn validation, formatting, and full TypeScript support",
   "keywords": [
     "iranian-bank",
