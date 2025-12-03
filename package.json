@@ -1,0 +1,70 @@
+{
+  "name": "iranian-bank-detector",
+  "version": "1.0.0",
+  "description": "Detect Iranian banks from card numbers with Luhn validation, formatting, and full TypeScript support",
+  "keywords": [
+    "iranian-bank",
+    "bank-detector",
+    "card-number",
+    "luhn",
+    "iran",
+    "bank",
+    "payment",
+    "card-validation",
+    "typescript"
+  ],
+  "author": "Max Base",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BaseMax/iranian-bank-detector"
+  },
+  "homepage": "https://github.com/BaseMax/iranian-bank-detector#readme",
+  "bugs": {
+    "url": "https://github.com/BaseMax/iranian-bank-detector/issues"
+  },
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "dev": "tsup --watch",
+    "test": "vitest --run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest --run --coverage",
+    "lint": "eslint src --ext .ts",
+    "lint:fix": "eslint src --ext .ts --fix",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@typescript-eslint/eslint-plugin": "^6.13.0",
+    "@typescript-eslint/parser": "^6.13.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "eslint": "^8.55.0",
+    "fast-check": "^3.14.0",
+    "tsup": "^8.0.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0"
+  }
+}
