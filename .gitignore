@@ -1,0 +1,61 @@
+# Ignore node modules
+node_modules/
+
+# Node modules
+/node_modules/
+
+# Build outputs
+/dist/
+/build/
+/out/
+
+# TypeScript cache
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# MacOS
+.DS_Store
+
+# VSCode
+.vscode/
+
+# Coverage reports
+/coverage/
+
+# Temporary files
+*.tmp
+*.temp
+*.swp
+
+# Lock files (optional, if you want them in repo, comment out)
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE/editor folders
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+
+# Ignore environment files
+.env
+.env.*
+
+# Ignore kiro folder
+kiro/
+.kiro/
+
+# In case you want to ignore EVERYTHING inside them
+kiro/*
+.kiro/*
