@@ -52,7 +52,5 @@ pnpm-lock.yaml
 .env
 .env.*
 
-# Ignore kiro folder (except specs)
-kiro/
-.kiro/*
-!.kiro/specs/
+# Ignore kiro folder
+.kiro/
