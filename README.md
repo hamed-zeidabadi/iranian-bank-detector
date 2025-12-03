@@ -30,6 +30,9 @@ yarn add iranian-bank-detector
 
 # pnpm
 pnpm add iranian-bank-detector
+
+# bun
+bun add iranian-bank-detector
 ```
 
 ## Quick Start
@@ -223,7 +226,17 @@ MIT © [Max Base](https://github.com/BaseMax)
 ## نصب
 
 ```bash
+# npm
 npm install iranian-bank-detector
+
+# yarn
+yarn add iranian-bank-detector
+
+# pnpm
+pnpm add iranian-bank-detector
+
+# bun
+bun add iranian-bank-detector
 ```
 
 ## استفاده سریع
