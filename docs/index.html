@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iranian Bank Detector - Demo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f5f5f5;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    
+    .container {
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+    }
+    
+    h1 {
+      font-size: 1.25rem;
+      color: #333;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 24px;
+    }
+    
+    input {
+      width: 100%;
+      padding: 16px;
+      font-size: 1.25rem;
+      border: 2px solid #e0e0e0;
+      border-radius: 12px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      letter-spacing: 2px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+    
+    input:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+    
+    input::placeholder {
+      letter-spacing: 0;
+      color: #aaa;
+    }
+    
+    .result {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+    
+    .result.show { display: block; }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .bank-card {
+      border-radius: 12px;
+      padding: 20px;
+      color: white;
+      margin-bottom: 16px;
+      transition: background 0.3s;
+    }
+    
+    .bank-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    
+    .bank-logo {
+      width: 48px;
+      height: 48px;
+      background: white;
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .bank-logo img {
+      max-width: 100%;
+      max-height: 100%;
+    }
+    
+    .bank-name {
+      flex: 1;
+    }
+    
+    .bank-name-en {
+      font-size: 0.875rem;
+      opacity: 0.9;
+      text-transform: capitalize;
+    }
+    
+    .bank-name-fa {
+      font-size: 1.125rem;
+      font-weight: 600;
+    }
+    
+    .card-number {
+      font-family: 'Courier New', monospace;
+      font-size: 1.25rem;
+      letter-spacing: 3px;
+      text-align: center;
+      padding: 12px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+    }
+    
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    
+    .info-item {
+      background: #f9f9f9;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+    
+    .info-label {
+      font-size: 0.75rem;
+      color: #888;
+      margin-bottom: 4px;
+    }
+    
+    .info-value {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .info-value.valid { color: #22c55e; }
+    .info-value.invalid { color: #ef4444; }
+    
+    .error {
+      text-align: center;
+      padding: 24px;
+      color: #888;
+    }
+    
+    .error-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+    
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #aaa;
+    }
+    
+    footer a {
+      color: #3b82f6;
+      text-decoration: none;
+    }
+
+    footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🏦 Iranian Bank Detector</h1>
+    
+    <div class="input-wrapper">
+      <input 
+        type="text" 
+        id="cardInput" 
+        placeholder="Enter card number"
+        maxlength="19"
+        autocomplete="off"
+      >
+    </div>
+    
+    <div id="result" class="result"></div>
+    
+    <footer>
+      Powered by <a href="https://github.com/BaseMax/iranian-bank-detector" target="_blank">iranian-bank-detector</a>
+    </footer>
+  </div>
+
+  <script type="module">
+    const BANKS = [
+      { cardPrefix: 603799, bankName: 'meli', bankTitle: 'بانک ملی ایران', color: '#1a00e0' },
+      { cardPrefix: 610433, bankName: 'mellat', bankTitle: 'بانک ملت', color: '#e31837' },
+      { cardPrefix: 603769, bankName: 'saderat', bankTitle: 'بانک صادرات', color: '#00529b' },
+      { cardPrefix: 621986, bankName: 'saman', bankTitle: 'بانک سامان', color: '#7ac5e3' },
+      { cardPrefix: 622106, bankName: 'parsian', bankTitle: 'بانک پارسیان', color: '#8b0000' },
+      { cardPrefix: 502229, bankName: 'pasargad', bankTitle: 'بانک پاسارگاد', color: '#000000' },
+      { cardPrefix: 589210, bankName: 'sepah', bankTitle: 'بانک سپه', color: '#ffc400' },
+      { cardPrefix: 627381, bankName: 'sepah', bankTitle: 'بانک سپه', color: '#ffc400' },
+      { cardPrefix: 603770, bankName: 'keshavarzi', bankTitle: 'بانک کشاورزی', color: '#29aa9a' },
+      { cardPrefix: 628023, bankName: 'maskan', bankTitle: 'بانک مسکن', color: '#f7941d' },
+      { cardPrefix: 627353, bankName: 'tejarat', bankTitle: 'بانک تجارت', color: '#0fadc7' },
+      { cardPrefix: 589463, bankName: 'refah', bankTitle: 'بانک رفاه', color: '#004d40' },
+      { cardPrefix: 636214, bankName: 'ayandeh', bankTitle: 'بانک آینده', color: '#338839' },
+      { cardPrefix: 639346, bankName: 'sina', bankTitle: 'بانک سینا', color: '#1a277e' },
+      { cardPrefix: 502938, bankName: 'dey', bankTitle: 'بانک دی', color: '#009688' },
+      { cardPrefix: 504706, bankName: 'shahr', bankTitle: 'بانک شهر', color: '#ff5722' },
+      { cardPrefix: 627488, bankName: 'karafarin', bankTitle: 'بانک کارآفرین', color: '#333a88' },
+      { cardPrefix: 606373, bankName: 'mehr', bankTitle: 'بانک مهر ایران', color: '#1a209b' },
+      { cardPrefix: 639599, bankName: 'sepah', bankTitle: 'بانک سپه', color: '#ffc400' },
+      { cardPrefix: 639370, bankName: 'sepah', bankTitle: 'بانک سپه', color: '#ffc400' },
+      { cardPrefix: 636949, bankName: 'sepah', bankTitle: 'بانک سپه', color: '#ffc400' },
+      { cardPrefix: 627412, bankName: 'eghtesad_novin', bankTitle: 'بانک اقتصادنوین', color: '#1a6628' },
+      { cardPrefix: 502910, bankName: 'karafarin', bankTitle: 'بانک کارآفرین', color: '#333a88' },
+      { cardPrefix: 627760, bankName: 'post_bank', bankTitle: 'پست بانک ایران', color: '#1a1476' },
+      { cardPrefix: 639607, bankName: 'sarmayeh', bankTitle: 'بانک سرمایه', color: '#29bd9f' },
+      { cardPrefix: 502806, bankName: 'shahr', bankTitle: 'بانک شهر', color: '#ff5722' },
+      { cardPrefix: 585983, bankName: 'tejarat', bankTitle: 'بانک تجارت', color: '#0fadc7' },
+      { cardPrefix: 627648, bankName: 'tosee_saderat', bankTitle: 'بانک توسعه صادرات', color: '#1f6d69' },
+      { cardPrefix: 502908, bankName: 'tosee_taavon', bankTitle: 'بانک توسعه تعاون', color: '#290076' },
+      { cardPrefix: 505416, bankName: 'gardeshgari', bankTitle: 'بانک گردشگری', color: '#293441' },
+      { cardPrefix: 628157, bankName: 'tosee', bankTitle: 'موسسه اعتباری توسعه', color: '#333333' },
+      { cardPrefix: 627961, bankName: 'sanat_madan', bankTitle: 'بانک صنعت و معدن', color: '#339b81' },
+      { cardPrefix: 505785, bankName: 'iranzamin', bankTitle: 'بانک ایران زمین', color: '#00a651' },
+      { cardPrefix: 504172, bankName: 'resalat', bankTitle: 'بانک قرض‌الحسنه رسالت', color: '#00796b' },
+    ];
+
+    const clean = (input) => String(input || '').replace(/\D/g, '');
+    
+    const detectBank = (cardNumber) => {
+      const cleaned = clean(cardNumber);
+      if (cleaned.length < 6) return null;
+      const prefix = parseInt(cleaned.substring(0, 6), 10);
+      return BANKS.find(b => b.cardPrefix === prefix) || null;
+    };
+
+    const validateLuhn = (cardNumber) => {
+      const cleaned = clean(cardNumber);
+      if (cleaned.length === 0) return false;
+      let sum = 0, isEven = false;
+      for (let i = cleaned.length - 1; i >= 0; i--) {
+        let digit = parseInt(cleaned[i], 10);
+        if (isEven) { digit *= 2; if (digit > 9) digit -= 9; }
+        sum += digit;
+        isEven = !isEven;
+      }
+      return sum % 10 === 0;
+    };
+
+    const formatCard = (cardNumber) => {
+      const cleaned = clean(cardNumber);
+      return cleaned.match(/.{1,4}/g)?.join(' ') || cleaned;
+    };
+
+    const maskCard = (cardNumber) => {
+      const cleaned = clean(cardNumber);
+      if (cleaned.length < 10) return formatCard(cleaned);
+      const first6 = cleaned.slice(0, 6);
+      const last4 = cleaned.slice(-4);
+      const middle = '*'.repeat(cleaned.length - 10);
+      return formatCard(first6 + middle + last4);
+    };
+
+    const input = document.getElementById('cardInput');
+    const resultDiv = document.getElementById('result');
+
+    input.addEventListener('input', (e) => {
+      let value = clean(e.target.value);
+      if (value.length > 16) value = value.slice(0, 16);
+      e.target.value = formatCard(value);
+      updateResult(value);
+    });
+
+    function updateResult(cardNumber) {
+      if (cardNumber.length < 6) {
+        resultDiv.classList.remove('show');
+        return;
+      }
+
+      const bank = detectBank(cardNumber);
+      const isLuhnValid = cardNumber.length === 16 && validateLuhn(cardNumber);
+      const isLengthValid = cardNumber.length === 16;
+
+      if (!bank) {
+        resultDiv.innerHTML = `
+          <div class="error">
+            <div class="error-icon">🔍</div>
+            <div>Bank not recognized</div>
+          </div>
+        `;
+        resultDiv.classList.add('show');
+        return;
+      }
+
+      resultDiv.innerHTML = `
+        <div class="bank-card" style="background: ${bank.color}">
+          <div class="bank-header">
+            <div class="bank-logo">
+              <img src="https://raw.githubusercontent.com/BaseMax/iranian-bank-detector/main/BankLogo/${bank.bankName}.svg" 
+                   alt="${bank.bankName}" 
+                   onerror="this.parentElement.innerHTML='🏦'">
+            </div>
+            <div class="bank-name">
+              <div class="bank-name-en">${bank.bankName}</div>
+              <div class="bank-name-fa">${bank.bankTitle}</div>
+            </div>
+          </div>
+          <div class="card-number">${maskCard(cardNumber)}</div>
+        </div>
+        <div class="info-grid">
+          <div class="info-item">
+            <div class="info-label">Length</div>
+            <div class="info-value ${isLengthValid ? 'valid' : 'invalid'}">
+              ${isLengthValid ? '✓ Valid' : `${cardNumber.length}/16`}
+            </div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">Luhn Check</div>
+            <div class="info-value ${isLuhnValid ? 'valid' : 'invalid'}">
+              ${isLengthValid ? (isLuhnValid ? '✓ Valid' : '✗ Invalid') : '—'}
+            </div>
+          </div>
+        </div>
+      `;
+      resultDiv.classList.add('show');
+    }
+  </script>
+</body>
+</html>

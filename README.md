@@ -8,6 +8,8 @@
 
 Detect Iranian banks from card numbers. Validate with Luhn. Format for display. Zero dependencies.
 
+**[🔗 Live Demo](https://basemax.github.io/iranian-bank-detector/)**
+
 ## Installation
 
 ```bash
